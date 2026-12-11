@@ -112,9 +112,33 @@
     Object.assign(glass.style, { width: size + 'px', height: size + 'px', left: (m.left - s.left + m.width / 2 - size / 2) + 'px', top: (m.top - s.top + m.height * 0.56 - size / 2) + 'px' });
   }
 
+  /* ---------- fit display titles: never clip, never overflow ---------- */
+  const fitSrc = new Map();
+  $$('.hero__title, .season__title, .opener__giant, .motion-open__title, .brand-open__title, .atlas__title, .credits__title').forEach(el => fitSrc.set(el, el.innerHTML));
+  const probe = document.createElement('div');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;display:inline-block;width:auto;max-width:none;padding:0;margin:0';
+  document.body.appendChild(probe);
+  function fitTitles() {
+    fitSrc.forEach((html, el) => {
+      el.style.fontSize = '';
+      const cs = getComputedStyle(el);
+      probe.className = el.className;
+      probe.innerHTML = html;
+      ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing', 'textTransform'].forEach(k => probe.style[k] = cs[k]);
+      const host = cs.display === 'block' ? el : el.parentElement, hs = getComputedStyle(host);
+      const avail = host.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
+      const need = probe.getBoundingClientRect().width;
+      if (need > avail * 0.985) el.style.fontSize = (parseFloat(cs.fontSize) * avail * 0.985 / need) + 'px';
+    });
+    probe.innerHTML = ''; probe.className = '';
+  }
+  fitTitles();
+  addEventListener('resize', fitTitles);
+
   /* ================== motion ================== */
   if (reduce || !window.gsap) {
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(layoutReel);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fitTitles(); layoutReel(); });
     addEventListener('resize', layoutReel);
     return;
   }
@@ -147,6 +171,7 @@
   });
 
   document.fonts.ready.then(() => {
+    fitTitles();
     layoutReel();
 
     /* intro */
@@ -176,7 +201,7 @@
       onEnter: b => gsap.to(b, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: .07, overwrite: true })
     });
     /* inner parallax on big photos */
-    gsap.utils.toArray('.keyvis img, .keyvis video, .credits__photo img, .film video, .bus img').forEach(m => gsap.fromTo(m, { yPercent: -5, scale: 1.1 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: m.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    gsap.utils.toArray('.keyvis img, .keyvis video, .credits__photo img, .film video').forEach(m => gsap.fromTo(m, { yPercent: -5, scale: 1.1 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: m.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
     gsap.utils.toArray('[data-float]').forEach(el => gsap.fromTo(el, { y: 50, rotate: -2 }, { y: -40, rotate: 2, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
     gsap.utils.toArray('[data-parallax] img').forEach(img => gsap.fromTo(img, { yPercent: -6, scale: 1.12 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
 
