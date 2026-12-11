@@ -30,6 +30,7 @@ body { margin: 0; background: #fff; color: var(--ink); font-family: var(--serif)
 img, video { display: block; width: 100%; max-width: 100%; height: auto; }
 .display, h1, h2, h3, .caption-it { text-wrap: balance; }
 p, .body, figcaption { text-wrap: pretty; }
+.nw { white-space: nowrap; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 ::selection { background: var(--ink); color: var(--mint); }
