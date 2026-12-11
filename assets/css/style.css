@@ -109,7 +109,7 @@ h1, h2, h3, p, figure { margin: 0; }
 /* ---------- 03 season ---------- */
 .season { padding: calc(var(--u) * 140) 0 calc(var(--u) * 120); text-align: center; }
 .season__title { font-size: calc(var(--u) * 84); margin-top: calc(var(--u) * 56); }
-.season__cols { display: grid; grid-template-columns: calc(var(--u) * 270) calc(var(--u) * 285); gap: calc(var(--u) * 20); justify-content: center; margin-top: calc(var(--u) * 62); text-align: justify; hyphens: auto; font: 400 max(13px, calc(var(--u) * 14))/1.45 var(--serif); }
+.season__cols { display: grid; grid-template-columns: calc(var(--u) * 270) calc(var(--u) * 285); gap: calc(var(--u) * 20); justify-content: center; margin-top: calc(var(--u) * 62); text-align: left; hyphens: manual; font: 400 max(13px, calc(var(--u) * 14))/1.45 var(--serif); }
 .season__logo { margin: calc(var(--u) * 129) auto 0; width: calc(var(--u) * 114); }
 
 /* ---------- 04 contents ---------- */
@@ -497,11 +497,13 @@ h1, h2, h3, p, figure { margin: 0; }
 @media (max-width: 820px) {
   .opener__caption, .opener__cols { text-align: center; }
   .opener__cols .body--indent p + p { text-indent: 0; }
-  .cascade__photo, .cascade-sec.social .cascade__photo { height: auto; }
+  .cascade__photo, .cascade-sec.social .cascade__photo { height: auto; width: auto; margin: 18px 20px 0; max-width: 62vw; border-radius: 4px; }
   .cascade__photo img { height: auto; object-fit: initial; transform: none !important; }
   .cascade__stack .shot, .cascade__stack .shot.w256 { width: auto; height: 80vw; border-radius: 4px; }
   .cascade__stack .shot img { width: auto; height: 100%; max-width: none; object-fit: initial; }
   .cascade__stack { padding-right: 20px; }
   .cascade__stack::after { content: ''; flex: 0 0 12px; }
   .reel__lab:nth-of-type(7) { left: 56% !important; top: 6% !important; }
+  .campus > .wrap { padding-left: 0; padding-right: 0; }
+  .prod-cols { text-align: center; }
 }
