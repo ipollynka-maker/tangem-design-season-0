@@ -99,17 +99,26 @@
   const names = $('#names');
   if (names) names.innerHTML = names.textContent.split(' · ').map(n => `<span>${n}</span>`).join(' · ');
 
-  /* ---------- Simpler: fit the word, seat the glass inside the "m" ---------- */
-  const stage = $('#reelStage'), word = $('#simpler'), glass = $('#glass');
+  /* ---------- Simpler: fit the word ---------- */
+  const stage = $('#reelStage'), word = $('#simpler');
   function layoutReel() {
     if (!stage) return;
     word.style.fontSize = '100px';
     const w = word.getBoundingClientRect().width;
     word.style.fontSize = (100 * stage.clientWidth * (isMobile() ? 0.93 : 0.895) / w) + 'px';
-    const m = $('.m', word).getBoundingClientRect(), s = stage.getBoundingClientRect();
-    const fs = parseFloat(word.style.fontSize);
-    const size = Math.min(fs * 0.71, m.width * 1.1);
-    Object.assign(glass.style, { width: size + 'px', height: size + 'px', left: (m.left - s.left + m.width / 2 - size / 2) + 'px', top: (m.top - s.top + m.height * 0.56 - size / 2) + 'px' });
+  }
+
+  /* ---------- glass tile: light follows the pointer ---------- */
+  const gt = $('#gtile');
+  if (gt && matchMedia('(hover: hover)').matches && !reduce) {
+    let tx = .5, ty = .3, cx = .5, cy = .3, raf = 0;
+    const tick = () => { cx += (tx - cx) * .08; cy += (ty - cy) * .08;
+      gt.style.setProperty('--mx', cx.toFixed(4)); gt.style.setProperty('--my', cy.toFixed(4));
+      raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > .001) ? requestAnimationFrame(tick) : 0; };
+    addEventListener('pointermove', e => { const r = gt.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      tx = Math.min(1.2, Math.max(-.2, (e.clientX - r.left) / r.width)); ty = Math.min(1.2, Math.max(-.2, (e.clientY - r.top) / r.height));
+      if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
   }
 
   /* ---------- fit display titles: never clip, never overflow ---------- */
@@ -209,7 +218,6 @@
     const reelST = { trigger: '#reel', start: 'top bottom', end: 'bottom top', scrub: true };
     gsap.fromTo('.reel__decor circle', { rotate: -10 }, { rotate: 14, svgOrigin: '720 460', ease: 'none', scrollTrigger: reelST });
     gsap.fromTo(word, { xPercent: 3 }, { xPercent: -3, ease: 'none', scrollTrigger: reelST });
-    gsap.fromTo(glass, { y: 70, rotate: -6 }, { y: -70, rotate: 6, ease: 'none', scrollTrigger: reelST });
     $$('.reel__lab').forEach((l, i) => gsap.fromTo(l, { y: 30 + (i % 3) * 25 }, { y: -30 - (i % 3) * 25, ease: 'none', scrollTrigger: reelST }));
 
     const mm = gsap.matchMedia();
