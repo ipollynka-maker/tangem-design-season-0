@@ -62,6 +62,8 @@ h1, h2, h3, p, figure { margin: 0; }
 .mark { width: max(15px, calc(var(--u) * 19)); height: auto; }
 .media { position: relative; overflow: hidden; }
 .media > img, .media > video { width: 100%; height: 100%; object-fit: cover; }
+.media.fit { background: #000; }
+.media.fit > video { object-fit: contain; }
 .r12 { border-radius: calc(var(--u) * 12); }
 
 /* ---------- nav ---------- */
